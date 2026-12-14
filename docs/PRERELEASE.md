@@ -1,11 +1,4 @@
-# VIG v2.0.0 Alpha.4
-Research pre-release, not a stable release or peer-reviewed publication.
+# VIG-Framework v2.0.0-alpha.6
+Research pre-release, not peer reviewed. Classical selected turning families, conditional Abel inverse, multibranch equivalence, asymptotically RN singular-center reference and quantitative NEC certificate for every epsilon in [-1e-7,1e-7]. Prior checkpoint: 96 tests, 512 radial interval cells, 42 global-reference curve comparisons. No regular center, matter action, dynamical stability, global maximality or quantum saturation claim.
 
-- Generalized spherical interior geometry, restricted critical growth, exact Hayward/Bardeen ordering, turning-family asymptotics and Simpson–Visser crossover.
-- Classical Abel inverse and conditional reciprocal reconstruction, accessible-region equivalence, NEC qualification, multibranch connected turning roots, density redistribution and cumulative inverse stability.
-- Rotating stationary trial/BVP and fixed-endpoint dynamical graphs remain separate from global maximality; Universal Clock remains conjectural.
-- Prior checkpoint fc5db5472798ef1af6fc37e57492390b5d792b57 passed 86 tests, 60 multibranch comparisons and 10 redistribution comparisons. Release workflow regenerates all four scientific phases.
-- General multibranch inversion, rotating/dynamic inverse, quantum correspondence, physical admissibility and independent scientific review remain open.
-
-Install from the tagged checkout: `python -m pip install -e '.[dev,ui]'`. Run `python -m pytest -q` and `streamlit run research_ui.py`. See docs/V2_THEOREMS.md and docs/ALPHA2_THEOREMS.md, docs/ALPHA3_THEOREMS.md, docs/ALPHA4_SCOPE.md.
-The previous stable release and original DOI remain unchanged.
+Scientific parent: 83722eab6aec853b4a60f9f10478dd3b2d24c9ca. Release workflow reruns tests and atlas generators, stores exact environment and SHA-256 manifests. Published stable versions and historical DOI records unchanged. Installation: python -m pip install -e '.[dev,ui]'. No novelty or observational validation claim.
