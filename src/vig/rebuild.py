@@ -13,6 +13,7 @@ from .rotating import cap,stationary
 from .thermodynamics import horizon_thermo,clock
 from .dynamics import linear_mass
 from .interop import record
+from .general import gauge_audit, asymptotic_audit
 
 def atlas(n):
     rows=[]
@@ -65,7 +66,7 @@ def run(out,n=501):
             mp_rows.append(replicate(name,u))
     mp_rows=pd.DataFrame(mp_rows);mp_rows.to_csv(out/"precision.csv",index=False)
     cases=[("schwarzschild",0.)]+[(name,f*m.u_ext) for name,m in MODELS.items() if name!="schwarzschild" for f in [.25,.75,.95]]
-    cases.extend([("simpson_visser",1.5),("simpson_visser",1.8)])
+    cases=list(dict.fromkeys(cases+[("simpson_visser",1.5),("simpson_visser",1.8)]))
     tails=pd.DataFrame([row for name,u in cases for row in family(name,u)])
     tails.to_csv(out/"turning_families.csv",index=False)
     quad=[]
@@ -91,6 +92,8 @@ def run(out,n=501):
     pd.DataFrame([dict(M0=1.,Mprime=r,duration=1.,V=linear_mass(1.,r,1.),
         status="prescribed Vaidya tube, not maximal") for r in [-.1,-.05,-.01,0,.01,.05,.1]]).to_csv(out/"vaidya_trials.csv",index=False)
     pd.DataFrame([clock(m*9.135e37) for m in [6.3,21.2,4.3e6,6.5e9,6.6e10]]).to_csv(out/"clock_conjecture.csv",index=False)
+    gauge=pd.DataFrame(gauge_audit());gauge.to_csv(out/"radial_gauge.csv",index=False)
+    asym=pd.DataFrame(asymptotic_audit());asym.to_csv(out/"turning_exponents.csv",index=False)
     commit=subprocess.run(["git","rev-parse","HEAD"],capture_output=True,text=True,check=True).stdout.strip()
     pd.DataFrame([record(name,.5*m.u_ext,10.,commit) for name,m in MODELS.items()]).to_csv(out/"interop_partial_records.csv",index=False)
     def save(fig,name):
@@ -123,10 +126,12 @@ def run(out,n=501):
         independent_quad_cases=len(quad),max_independent_quad_error=float(quad[["delta_v","delta_V"]].max().max()),
         rotating_rows=len(rot),rotating_failures=int((rot.status=="failed").sum()),max_rotating_mode_difference=float(rot.mode_difference.max()),
         extremal_ratio=float(critical("bardeen",U0*(1-1e-8))["C_norm"]/critical("hayward",U0*(1-1e-8))["C_norm"]),
+        gauge_cases=len(gauge),max_gauge_error=float(gauge.error.max()),
+        quartic_exponent=float(asym.iloc[-1].quartic_exponent),log_coefficient_relative_error=float(asym.iloc[-1].log_coefficient_error),
         status="numerical and analytic internal review; no global maximality or quantum saturation claim")
     (out/"report.json").write_text(json.dumps(report,indent=2))
     (out/"sha256.txt").write_text("\n".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sorted(out.iterdir()) if p.is_file() and p.name!="sha256.txt")+"\n")
     print(json.dumps(report))
-    if report["static_failures"] or report["rotating_failures"] or max(report["max_solver_delta_C"],report["max_legacy_delta_C"],report["max_precision_delta_C"])>1e-7 or report["max_quadrature_error"]>1e-5 or report["max_independent_quad_error"]>1e-5 or report["max_last_secant_error"]>.01 or report["max_rotating_mode_difference"]>1e-4:raise SystemExit("scientific validation gate failed")
+    if report["static_failures"] or report["rotating_failures"] or max(report["max_solver_delta_C"],report["max_legacy_delta_C"],report["max_precision_delta_C"])>1e-7 or report["max_quadrature_error"]>1e-5 or report["max_independent_quad_error"]>1e-5 or report["max_last_secant_error"]>.01 or report["max_rotating_mode_difference"]>1e-4 or report["max_gauge_error"]>1e-7 or abs(report["quartic_exponent"]+.25)>.01 or report["log_coefficient_relative_error"]>.01:raise SystemExit("scientific validation gate failed")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--output",required=True);p.add_argument("--n",type=int,default=501);a=p.parse_args();run(a.output,a.n)

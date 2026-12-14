@@ -1,4 +1,30 @@
 # Verum Interior Gauge (VIG)
+
+## VIG v2.0 Alpha.1 research branch
+
+**Internal research candidate; not independently peer reviewed.** The historical V7 manuscript, v1.0.1 release and Zenodo DOI remain unchanged. The v2 framework regenerates the interior atlas from model definitions and provides generalized stationary EF geometry, improved turning-point quadrature, strict comparative ordering, fold asymptotics, rotating trials and explicitly separate thermodynamic/quantum tracks.
+
+```bash
+python -m pip install -e '.[dev,ui]'
+python -m pytest -q
+python -m vig.rebuild --output vig_v2_artifacts
+streamlit run research_ui.py
+```
+
+- [Master scope](docs/V2_MASTER_SCOPE.md)
+- [Mathematical proofs and limitations](docs/V2_THEOREMS.md)
+- [Research tracks](docs/V2_RESEARCH_TRACKS.md)
+- [V8 working draft](Paper/VIG_V8_Working_Draft.md)
+- [Validation checkpoints](docs/V2_VALIDATION.md)
+- [Reproducibility](docs/V2_REPRODUCIBILITY.md)
+- [Claim ledger](docs/V2_CLAIM_LEDGER.csv)
+
+No global maximal-slice, dynamical stability, quantum saturation or observational claim is made. No change to the published main branch, historical paper or DOI.
+
+---
+
+## Historical v1 README (preserved)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18949165.svg)](https://doi.org/10.5281/zenodo.18949165)
 
 A reproducible research framework for comparative critical-growth laws in regular black-hole interiors.
