@@ -1,0 +1,22 @@
+# VIG v2 analytical foundations (internal proof draft)
+## General stationary spherical branch
+Let ds²=-A(r)dv²+2D(r)dv dr+R(r)²dΩ², D>0 smooth, R>0, Killing time normalized at infinity, and F=4πR². For an increasing radial graph, L=F sqrt(-Av'²+2Dv'), C=F(D-Av')/sqrt(-Av'²+2Dv'). Q=C²+F²A. On the C>0 smooth branch:
+v'=D F²/[sqrt(Q)(sqrt(Q)+C)], dV/dr=D F²/sqrt(Q).
+These expressions extend regularly to a simple outer horizon on this branch. dV/dv=C+sqrt(Q) along a single slice, NOT necessarily a family derivative.
+W=-F²A, Ccrit²=max W over the specified trapped channel. A full radial crossing requires C²>=max W; a turning branch with C<Ccrit may reach the outer root of Q=0. Rate is invariant under regular orientation-preserving radial reparametrization with fixed time normalization, because F,A are geometric and D dr transforms as a one-form. It equals the rate of the optimal constant-radius tube, not automatically the globally maximal horizon-anchored volume.
+
+## Near-critical asymptotics for the outer turning branch
+Assume an isolated strict nondegenerate maximum at r*, W*=Ccrit²>0, W''(r*)=-2k<0, W strictly decreasing locally to the right, and no other singularities between the turning root and fixed outer endpoint. Let ε=Ccrit²-C²>0. The outer turning root r_t=r*+sqrt(ε/k)+O(ε). By the local coordinate z=sqrt((W*-W)/k) for r>r*, Q=k z²-ε and dr/dz tends to 1. Integrating from z_t=sqrt(ε/k) to a fixed positive z gives arcosh(z/z_t)/sqrt(k)=(1/(2sqrt(k)))log(1/ε)+O(1) in fixed units. Smooth coefficients give
+v = D* F*²/(2 Ccrit sqrt(k)) log(1/ε)+O(1),
+V = D* F*²/(2 sqrt(k)) log(1/ε)+O(1).
+In fact V-Ccrit v has a finite limit: dV-Ccrit dv = dv[(C-Ccrit)+sqrt(Q)], first term O(ε log ε), second uniformly bounded with a pointwise limit. Thus V/v→Ccrit. This is the specified radial turning family, not a proof of a global maximal slice with a physical collapse cap. The logarithm requires a dimensionless argument, e.g. Ccrit²/ε; changing scale changes the bounded constant.
+For W*-W~k(r-r*)^(2m), m>1, smooth positive limiting F,D, the integral scales as ε^(1/(2m)-1/2), by rescaling r-r*=(ε/k)^(1/(2m))z; the same ratio follows. Simpson–Visser at u=1.5 has W/(16π²)=27/16-(r/M)^4/2+O((r/M)^6) in M=1 coordinates, hence m=2 and exponent -1/4 for v as a function of ε. This is separate from the extremal-horizon exponent.
+
+## Strict Hayward/Bardeen ordering
+Use the same numerical parameter u in the published conventions, 0<u<4/(3sqrt(3)), and y=sqrt(x_B²+u²). At any trapped Bardeen point, N=2y²-y³-2u²>0 and y lies between the positive roots of the common horizon cubic. At the Bardeen maximum y*>4/3: the critical polynomial 2y^5-3y^4+3u^4 is negative at 4/3 and increasing for y>=4/3; its unique upper root corresponds to the maximum (objective positive between horizons, derivative changes from positive to negative). For z=u²/y² in (0,1), the ratio at y* is
+Phi_B/Phi_H=(1-z)^2(1+2z/y)<=(1-z)^2(1+2z)=1-3z²+2z³<1.
+The Hayward objective is positive at y* and its maximum is at least Phi_H(y*). Thus C_B<C_H across the whole subextremal interval. Strict decrease separately follows because A increases strictly with u at each fixed positive radius in each model, and the maximum is positive. The leading extremal coefficients give lim C_B/C_H=sqrt(2/3); the v1 0.836701 ratio is an interpolated endpoint at u=.75, not the extremal limit. Equal dimensionless u is a convention, not an equivalence of physical charges.
+
+## Local extremal universality
+For a family with a trapped channel collapsing to r_c, A(r,t)=-αt+β(r-r_c)^2+o(t+(r-r_c)^2), α,β>0, R→R_c>0, normalized time fixed, t→0+, the two simple boundaries satisfy r±=r_c±sqrt(α/β)sqrt(t)+o(sqrt(t)). Uniform scaled expansion yields max(-A R^4)=αR_c^4 t+o(t), hence Ccrit~4π R_c² sqrt(αt). Requires no competing positive maximum if used for a global channel maximum. If instead uniform scaled leading form A=-α t^p+β(r-r_c)^(2m) and finite nonzero R_c, width scales t^(p/(2m)) and rate t^(p/2), subject to existence of both boundaries and uniform remainder. No universal strict suppression outside declared families. SV positive branch throat is a boundary case and its critical-volume plateau is exact up to u=1.5. A different degeneracy of W at u=1.5 gives the power-law turning-family asymptotic above.
+Prior work: Christodoulou/Rovelli PRD 91 064046; Wang/Guo/Wang PRD 97 024039. No priority or global theorem asserted.
