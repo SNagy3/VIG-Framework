@@ -8,7 +8,7 @@ from scipy.integrate import quad
 from scipy.optimize import brentq
 from .general import EFGeometry
 from .inverse import matrix
-from .slices import branch
+from .slices import branch,gauss
 from functools import lru_cache
 L,H=1.6,1.9
 @lru_cache(None)
@@ -42,5 +42,23 @@ def audit(e):
 
 def compare(e,delta):
     # direct transformed radial integration (not just variable substitution).
-    f=geometry(e).solve(delta,1024);g=branch("schwarzschild",0.,delta,1024)
-    return dict(e=e,delta=delta,delta_v=abs(f["v"]-g["v"]),delta_V=abs(f["V"]-g["V"]))
+    geo=geometry(e);c=np.sqrt(27/16)*(1-delta)
+    rt=brentq(lambda r:geo.W(r)-c*c,1.5,2.,xtol=1e-14)
+    span=2-rt;g,w=gauss(256);t,wt=gauss(20)
+    # Piecewise polynomial W' has degree at most 31; Gauss integration
+    # is exact up to roundoff on each smooth segment. Split both integrals.
+    cuts=[rt]+[x for x in (L,H) if rt<x<2]+[2.]
+    v=V=0.
+    for l,h in zip(cuts[:-1],cuts[1:]):
+        sl,sh=np.sqrt((l-rt)/span),np.sqrt((h-rt)/span)
+        s=sl+(sh-sl)*g;r=rt+span*s*s
+        Q=np.zeros_like(r)
+        for a,b in zip(cuts[:-1],cuts[1:]):
+            length=np.maximum(0,np.minimum(r,b)-a)
+            Q-=length*(geo.Wprime(a+length[:,None]*t[None,:])@wt)
+        if np.any(Q<=0):raise ValueError("unresolved Q")
+        sq=np.sqrt(Q);_,_,R,_,D=geo.jets(r)
+        common=(sh-sl)*2*span*s*D*R**4/sq
+        v+=float(w@(common/(sq+c)));V+=float(4*np.pi*(w@common))
+    base=branch("schwarzschild",0.,delta,1024)
+    return dict(e=e,delta=delta,delta_v=abs(v-base["v"]),delta_V=abs(V-base["V"]))
