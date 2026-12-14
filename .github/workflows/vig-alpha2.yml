@@ -1,0 +1,28 @@
+name: VIG Alpha.2 asymptotic verification
+on:
+  push:
+    branches: ['research/v2-foundations']
+    paths: ['src/vig/asymptotic.py','src/vig/alpha2.py','src/vig/stationary_bvp.py','src/vig/dynamic_bvp.py','tests/test_alpha2.py','.github/workflows/vig-alpha2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  asymptotics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev,ui]'
+      - run: python -m pytest -q
+      - run: python -m vig.alpha2 --output alpha2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vig-alpha2-asymptotic-atlas
+          path: alpha2/
