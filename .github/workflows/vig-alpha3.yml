@@ -1,0 +1,28 @@
+name: VIG Alpha.3 inverse geometry
+on:
+  push:
+    branches: ['research/v2-foundations']
+    paths: ['src/vig/inverse*.py','src/vig/equivalence.py','tests/test_inverse.py','research_ui.py','.github/workflows/vig-alpha3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inverse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev,ui]'
+      - run: python -m pytest -q
+      - run: python -m vig.inverse_atlas --output alpha3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vig-alpha3-inverse-atlas
+          path: alpha3/

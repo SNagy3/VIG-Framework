@@ -9,8 +9,8 @@ from vig.thermodynamics import horizon_thermo,clock
 from vig.dynamics import linear_mass
 st.set_page_config(page_title="VIG Interior Laboratory",layout="wide")
 st.title("Verum Interior Gauge | Interior Laboratory")
-st.caption("Alpha.1 research prototype. G=c=M=1 for geometric calculations; restricted volume, not global maximality.")
-panel=st.sidebar.radio("Research track",["Static geometry","Turning families","Rotating geometry","Thermodynamics","Time-dependent trials","Universal Clock","Scientific documentation"])
+st.caption("Alpha.3 research prototype. G=c=M=1 for geometric calculations; restricted volume, not global maximality.")
+panel=st.sidebar.radio("Research track",["Static geometry","Turning families","Rotating geometry","Thermodynamics","Time-dependent trials","Universal Clock","Inverse geometry","Scientific documentation"])
 def table(df,name):
     st.dataframe(df,hide_index=True);st.download_button("Download CSV",df.to_csv(index=False),name+".csv","text/csv")
 try:
@@ -39,6 +39,19 @@ try:
     elif panel=="Universal Clock":
         M=st.number_input("Schwarzschild mass in Planck units",min_value=1.,value=100.)
         st.json(clock(M));st.warning("Conjectural ansatz; constant I is an algebraic identity, not independent validation.")
+    elif panel=="Inverse geometry":
+        from vig.inverse import forward,density,reconstruct,gcv
+        name=st.selectbox("Reciprocal metric",["schwarzschild","hayward","bardeen","reissner_nordstrom"])
+        u=0. if name=="schwarzschild" else .5*MODELS[name].u_ext
+        noise=st.slider("Synthetic noise fraction",0.,.05,.01)
+        if st.button("Reconstruct weighted density"):
+            e=np.linspace(0,.95*critical(name,u)["W"],65);w=(e[1:]+e[:-1])/2
+            y=np.array([forward(name,u,z)[0] for z in e[1:]])
+            y+=noise*np.sqrt(np.mean(y*y))*np.random.default_rng(731).normal(size=len(y))
+            J=reconstruct(e,y,gcv(e,y),True)
+            df=pd.DataFrame({"w":w,"reconstructed":J,"reference":[density(name,u,z)[0] for z in w]})
+            st.line_chart(df.set_index("w"));table(df,"inverse")
+        st.caption("Synthetic fixed-C data only; no astronomical observations.")
     else:
         st.markdown("[Proofs and assumptions](https://github.com/SNagy3/VIG-Framework/blob/research/v2-foundations/docs/V2_THEOREMS.md) | [Research tracks](https://github.com/SNagy3/VIG-Framework/blob/research/v2-foundations/docs/V2_RESEARCH_TRACKS.md)")
 except (ValueError,ArithmeticError) as e:st.error(str(e))
