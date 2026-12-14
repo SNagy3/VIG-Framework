@@ -1,0 +1,13 @@
+id,claim,status,scope,evidence
+V-C01,General EF critical rate,derived,Stationary spherical with normalized Killing time and declared branch,docs/V2_THEOREMS.md
+V-C02,Strict Hayward Bardeen ordering,derived,Equal numerical u in declared conventions,docs/V2_THEOREMS.md
+V-C03,Extremal ratio sqrt(2/3),derived,Subextremal limit not ratio at endpoint,tests/test_geometry.py
+V-C04,Logarithmic turning-family asymptotic,derived,Isolated nondegenerate maximum and outer branch,docs/V2_THEOREMS.md
+V-C05,Quartic Simpson Visser turning exponent -1/4,derived,At u=1.5 on positive radial branch,tests/test_general.py
+V-C06,Local extremal fold exponent +1/2,derived,Uniform expansion finite R and no competing maximum,tests/test_rebuild.py
+V-C07,Legacy catalog numerical agreement,workflow_verified,62 sampled rows,legacy_comparison.csv
+V-C08,Rotating stationarity,experimental,Finite even trial profiles and sampled margin,rotating_trials.csv
+V-C09,Time-dependent Vaidya,experimental,Prescribed tube not maximal evolution,vaidya_trials.csv
+V-C10,Universal Clock,conjecture,Schwarzschild ansatz identity not a derived saturation time,clock_conjecture.csv
+V-C11,Global physical horizon-anchored maximality,open,Boundary and existence proof absent,docs/V2_THEOREMS.md
+V-C12,Coordinate invariance,derived_and_sampled,Orientation-preserving radial pullback fixed time,radial_gauge.csv

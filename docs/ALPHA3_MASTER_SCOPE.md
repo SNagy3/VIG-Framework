@@ -1,0 +1,2 @@
+# VIG-026–036
+026 Abel theorem; 027 reciprocal and NEC-conditioned inverse; 028 exact sampled-region equivalence; 029 radial NEC obstruction; 030 analytic high-precision controls; 031 positive Tikhonov/GCV; 032 error/conditioning experiments; 033 multibranch limitation (general solver open); 034 analytic derivation and targeted prior art (external review open); 035 local inverse workspace; 036 V9 internal draft. No public release or DOI change. Quantum and global maximality questions remain separate.

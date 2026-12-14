@@ -1,0 +1,2 @@
+# VIG-016–025
+016 asymptotic descriptor theorem; 017 amplitudes and finite offset; 018 simultaneous crossover, higher-order remainder open; 019 regenerated atlas; 020 70/95-digit turning integration; 021 rotating BVP; 022 fixed-endpoint Vaidya stationary graph; 023 thermodynamic and quantum research distinction; 024 exact branch blindness; 025 V8 expanded working draft. All internal, pending independent review. No release or main merge.

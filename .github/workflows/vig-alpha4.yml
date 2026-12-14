@@ -1,0 +1,26 @@
+name: VIG Alpha.4 multibranch verification
+on:
+  push:
+    branches: ['research/v2-foundations']
+    paths: ['src/vig/multibranch.py','src/vig/alpha4.py','tests/test_alpha4.py','.github/workflows/vig-alpha4.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  branch:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev,ui]'
+      - run: python -m pytest -q
+      - run: python -m vig.alpha4 --output alpha4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vig-alpha4-evidence
+          path: alpha4/
