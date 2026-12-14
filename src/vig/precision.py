@@ -19,3 +19,34 @@ def replicate(name,u,digits=70):
         k=mp.sqrt(W(x)*16/27)
         return dict(model=name,u=float(u),digits=digits,C_norm=mp.nstr(k,40),
             r_star=mp.nstr(x,40),delta_C=abs(float(k)-ref["C_norm"]))
+
+def replicate_branch(name,u,delta,digits=60):
+    """High-precision adaptive integration with separate definitions.
+    Root seeds select the branch; no double-precision integrands imported.
+    """
+    ref=critical(name,float(u))
+    with mp.workdps(digits):
+        p=mp.mpf(str(u));d=mp.mpf(str(delta));A,R=metric(name,p)
+        W=lambda x:-A(x)*R(x)**4
+        if name=="simpson_visser" and p>=mp.mpf("1.5"):star=mp.mpf(0)
+        else:
+            z=mp.mpf(str(ref["r_star"]));star=mp.findroot(lambda x:mp.diff(W,x),(z*.999,z*1.001))
+        z=mp.mpf(str(ref["r_outer"]));hi=mp.findroot(A,(z*.999,z*1.001))
+        c=mp.sqrt(W(star))*(1-d)
+        a,b=star,hi
+        for _ in range(4*digits):
+            x=(a+b)/2
+            if W(x)>c*c:a=x
+            else:b=x
+        turn=(a+b)/2;span=hi-turn;wt=W(turn);wp=mp.diff(W,turn)
+        def integrand(s,volume):
+            dx=span*s*s;r=turn+dx
+            if s==0:
+                common=2*span*R(turn)**4/mp.sqrt(-wp*span)
+                return common*4*mp.pi if volume else common/c
+            q=-wp*dx if dx<mp.mpf(10)**(-digits//3) else wt-W(r)
+            sq=mp.sqrt(q);common=2*span*s*R(r)**4/sq
+            return common*4*mp.pi if volume else common/(sq+c)
+        v=mp.quad(lambda s:integrand(s,False),[0,mp.mpf(".01"),mp.mpf(".1"),mp.mpf(".5"),1])
+        V=mp.quad(lambda s:integrand(s,True),[0,mp.mpf(".01"),mp.mpf(".1"),mp.mpf(".5"),1])
+        return dict(model=name,u=float(u),delta=float(delta),digits=digits,v=float(v),V=float(V))
