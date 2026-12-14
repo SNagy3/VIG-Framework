@@ -52,6 +52,7 @@ def jets(name,r,u):
         A=1-2/r+u*u/r**2;Ap=2/r**2-2*u*u/r**3
     elif name=="compact_core":
         x=np.minimum(r/u,1.);m=315/16*(x**3/3-3*x**5/5+3*x**7/7-x**9/9)
+        m=np.where(r>=u,1.,m)
         mp=np.where(r<u,315/(16*u)*x*x*(1-x*x)**3,0.)
         A=1-2*m/r;Ap=2*m/r**2-2*mp/r
     else:raise KeyError(name)

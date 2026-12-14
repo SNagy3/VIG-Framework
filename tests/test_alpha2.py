@@ -23,8 +23,14 @@ def test_offset_and_core():
         c=descriptor("compact_core",b)
         assert c["finite_offset_over_M3"]==pytest.approx(a["finite_offset_over_M3"])
         assert c["log_coefficient"]==pytest.approx(a["log_coefficient"])
-    z=branch("schwarzschild",0.,1e-8,1024)
-    assert z["finite_offset"]==pytest.approx(a["finite_offset_over_M3"],rel=1e-5)
+    # Leading missing-interval term is O(sqrt(delta)), not O(delta).
+    errors=[]
+    for d in [1e-6,1e-8,1e-10]:
+        z=branch("schwarzschild",0.,d,1024)
+        error=abs(z["finite_offset"]-a["finite_offset_over_M3"])
+        assert error<100*math.sqrt(d)
+        errors.append(error)
+    assert errors[2]<errors[1]<errors[0]
 def test_dynamic_anchor():
     from vig.geometry import C0
     assert dynamic(M0=2.,duration=3.)["V"]==pytest.approx(C0*4*3)

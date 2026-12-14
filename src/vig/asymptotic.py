@@ -41,6 +41,8 @@ def descriptor(name,u):
         k=-float(w2_function("schwarzschild" if u==0 else name)(r,u))/2
         if k<=0:raise ValueError("unresolved quadratic maximum")
         L=D*R**4/(2*c*math.sqrt(k))
+        if u==0 or name=="compact_core":L=L0
+        elif name=="simpson_visser" and u<1.5:L=L0/math.sqrt((1-2*u/3)*(1+2*u/3))
         power=None;exp=0.
         cls="logarithmic"
     else:
@@ -55,7 +57,7 @@ def descriptor(name,u):
 
 def sv_inverse(Lnorm):
     if not math.isfinite(Lnorm) or Lnorm<1:raise ValueError("finite logarithmic coefficient >=1 required")
-    return 1.5*math.sqrt(1-1/Lnorm**2)
+    return 1.5*math.sqrt((1-1/Lnorm)*(1+1/Lnorm))
 
 def crossover_kernel(lam,side):
     """Leading simultaneous delta->0,u->1.5 scaling integral.
