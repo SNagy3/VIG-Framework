@@ -1,0 +1,62 @@
+name: Publish VIG-Framework v2.0.0-alpha.6 review checkpoint
+on:
+  push:
+    branches: ['research/usrf-beta1']
+    paths: ['.github/workflows/publish-review-prerelease.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev,ui]'
+      - run: |
+          mkdir -p evidence
+          set -o pipefail
+          python -m pytest -q | tee evidence/tests.txt
+          python -m vig.rebuild --output evidence/rebuild
+          python -m vig.alpha2 --output evidence/alpha2
+          python -m vig.inverse_atlas --output evidence/inverse_atlas
+          python -m vig.alpha4 --output evidence/alpha4
+          python -m vig.beta_atlas --output evidence/beta_atlas
+          python -m vig.global_atlas --output evidence/global_atlas
+          python -m pip freeze > evidence/environment.txt
+          git rev-parse HEAD > evidence/source-commit.txt
+          cp docs/PRERELEASE.md evidence/
+          (cd evidence && find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && sha256sum -c SHA256SUMS)
+          zip -qr vig-v2.0.0-alpha.6-evidence.zip evidence
+          sha256sum vig-v2.0.0-alpha.6-evidence.zip > vig-v2.0.0-alpha.6-evidence.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: |
+            vig-v2.0.0-alpha.6-evidence.zip
+            vig-v2.0.0-alpha.6-evidence.zip.sha256
+  publish:
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c vig-v2.0.0-alpha.6-evidence.zip.sha256
+          if gh release view 'v2.0.0-alpha.6' >/dev/null 2>&1; then exit 1; fi
+          gh release create 'v2.0.0-alpha.6' vig-v2.0.0-alpha.6-evidence.zip vig-v2.0.0-alpha.6-evidence.zip.sha256 --target "$GITHUB_SHA" --title 'VIG-Framework v2.0.0-alpha.6' --notes-file docs/PRERELEASE.md --prerelease --latest=false
