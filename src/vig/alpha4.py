@@ -2,7 +2,7 @@ import argparse,json,hashlib,subprocess
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from .multibranch import W,first_turn,radial,pushforward,stability_bound
+from .multibranch import W,first_turn,radial,pushforward,stability_bound,redistribution_audit
 from .inverse import forward,cumulative_from_linear_data
 from .geometry import critical
 def run(out):
@@ -21,11 +21,12 @@ def run(out):
         bound=stability_bound(z[-1],e,min(r.min(),rr.min()))
         tests.append(dict(noise_bound=e,error=float(abs(r-rr).max()),bound=bound))
     pd.DataFrame(tests).to_csv(out/"stability.csv",index=False)
-    report=dict(commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),cases=len(df),max_scaled_difference=float(df.scaled_difference.max()),
+    trade=pd.DataFrame(redistribution_audit());trade.to_csv(out/"branch_equivalence.csv",index=False)
+    report=dict(redistribution_cases=len(trade),max_redistribution_error=float(trade[["curve_difference","pushforward_difference"]].max().max()),commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),cases=len(df),max_scaled_difference=float(df.scaled_difference.max()),
                 stability_cases=len(tests),all_within_bound=all(t["error"]<=t["bound"] for t in tests),scope="prescribed two-maximum toy channel; no general inverse")
     (out/"report.json").write_text(json.dumps(report,indent=2))
     (out/"sha256.txt").write_text("\n".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sorted(out.iterdir()) if p.is_file() and p.name!="sha256.txt")+"\n")
     print(json.dumps(report))
-    if report["max_scaled_difference"]>1e-6 or not report["all_within_bound"]:raise SystemExit("gate")
+    if report["max_redistribution_error"]>1e-6 or report["max_scaled_difference"]>1e-6 or not report["all_within_bound"]:raise SystemExit("gate")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--output",required=True);run(p.parse_args().output)
