@@ -36,7 +36,7 @@ def run(out):
                         rr=aa=None
                         try:rr,aa=reciprocal_metric(e,J,rh)
                         except ValueError:pass
-                        stats.append(dict(model=name,u=u,n=n,noise=no,trial=trial,method=method,lambda_reg=reg,
+                        stats.append(dict(model=name,u=u,n=n,noise=float(noise),trial=trial,method=method,lambda_reg=reg,
                             J_relative_error=err,residual=res,negative_cells=int((J<0).sum()),
                             radius_error=None if rr is None else float(np.max(abs(rr-truth[:,1]))),
                             lapse_error=None if aa is None else float(np.max(abs(aa-truth[:,2]))),
