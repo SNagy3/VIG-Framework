@@ -1,0 +1,16 @@
+name: Independent high precision curves
+on:
+  push:
+    branches: [research/critical-replication]
+permissions:
+  contents: read
+jobs:
+  curves:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install mpmath==1.3.0
+      - run: python research/independent_curves.py
