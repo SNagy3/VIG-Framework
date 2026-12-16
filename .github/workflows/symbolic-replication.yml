@@ -1,0 +1,16 @@
+name: Independent symbolic replication
+on:
+  push:
+    branches: [research/critical-replication]
+permissions:
+  contents: read
+jobs:
+  symbolic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install sympy==1.13.3
+      - run: python research/independent_einstein.py
