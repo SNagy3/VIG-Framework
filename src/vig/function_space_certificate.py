@@ -17,7 +17,9 @@ def certify(n=512):
             D=iv.exp(-I(".001")*(1-s**3*(10-15*s+6*s*s)))*dp*(p/r)**4
             l=I(".001")*30*s*s*(1-s)**2/I(".3")*dp+ddp/dp+4*(dp/p-1/r)
             tangent=App/2+(D**2-A)/r**2-(Ap/2+A/r)*l
+            rho_num=D**2-A-r*Ap
+            if not rho_num.a>I(".10").b:raise ArithmeticError(f"cell {i}: density numerator {rho_num}")
             for value,floor in zip((-A,dp,D,l,tangent,s,1-s),(".079",".99999",".997",".0011",".086",".16",".16")):
                 if not value.a>I(floor).b:raise ArithmeticError(f"cell {i}: {value} <= {floor}")
-        return dict(cells=n,jet_radius=1e-7,working_digits=40)
+        return dict(cells=n,jet_radius=1e-7,working_digits=40,density_numerator_floor=.10)
     finally:iv.dps=old
